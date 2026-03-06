@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ff6b35">
+    <title>🔧 FoodHub Admin</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --c-bg: #0f0f14;
+            --c-surface: #1a1a24;
+            --c-surface-2: #22222e;
+            --c-border: rgba(255, 255, 255, 0.06);
+            --c-text: #f0ece4;
+            --c-text-dim: #8a8694;
+            --c-primary: #ff6b35;
+            --c-success: #22c55e;
+            --c-danger: #ef4444;
+            --c-accent: #fbbf24;
+            --c-blue: #3b82f6;
+            --r-md: 12px;
+            --r-lg: 16px;
+            --r-full: 100px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--c-bg);
+            color: var(--c-text);
+            padding: 20px;
+            max-width: 780px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 4px;
+            background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--c-text-dim);
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 1rem;
+            margin: 20px 0 10px;
+            color: var(--c-text-dim);
+        }
+
+        /* ===== KPI CARDS ===== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 540px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .kpi-card {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--r-md);
+            padding: 14px;
+            text-align: center;
+        }
+
+        .kpi-icon {
+            font-size: 1.4rem;
+            margin-bottom: 4px;
+        }
+
+        .kpi-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .kpi-label {
+            font-size: 0.7rem;
+            color: var(--c-text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .kpi-card.new .kpi-value {
+            color: var(--c-accent);
+        }
+
+        .kpi-card.active .kpi-value {
+            color: var(--c-primary);
+        }
+
+        .kpi-card.revenue .kpi-value {
+            color: var(--c-success);
+            font-size: 1.1rem;
+        }
+
+        /* ===== ORDER TABS ===== */
+        .tab-bar {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            scrollbar-width: none;
+        }
+
+        .tab-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            border-radius: var(--r-full);
+            border: 1px solid var(--c-border);
+            background: var(--c-surface);
+            color: var(--c-text-dim);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .tab-btn.active {
+            background: var(--c-primary);
+            color: #fff;
+            border-color: var(--c-primary);
+        }
+
+        .tab-count {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 1px 7px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+        }
+
+        /* ===== ORDER CARDS ===== */
+        .order-card {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--r-md);
+            padding: 14px;
+            margin-bottom: 10px;
+            font-size: 0.82rem;
+            line-height: 1.7;
+            animation: slideUp 0.3s ease;
+        }
+
+        .order-card.highlight {
+            border-color: var(--c-accent);
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.15);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .order-code {
+            font-weight: 800;
+            color: var(--c-primary);
+        }
+
+        .order-time {
+            color: var(--c-text-dim);
+            font-size: 0.75rem;
+        }
+
+        .order-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: var(--r-full);
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .pill-received {
+            background: rgba(251, 191, 36, 0.15);
+            color: #fbbf24;
+        }
+
+        .pill-confirmed {
+            background: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+        }
+
+        .pill-done {
+            background: rgba(34, 197, 94, 0.15);
+            color: #22c55e;
+        }
+
+        .pill-canceled {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .no-data {
+            color: var(--c-text-dim);
+            font-style: italic;
+            font-size: 0.85rem;
+            padding: 20px 0;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: var(--r-full);
+            font-weight: 700;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--c-primary), #e05520);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: var(--c-success);
+            color: #fff;
+        }
+
+        .btn-blue {
+            background: var(--c-blue);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: var(--c-danger);
+            color: #fff;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--c-text-dim);
+            border: 1px solid var(--c-border);
+        }
+
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 0.72rem;
+        }
+
+        /* ===== INCOME REPORT ===== */
+        .income-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 440px) {
+            .income-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .income-card {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--r-md);
+            padding: 14px;
+        }
+
+        .income-label {
+            font-size: 0.72rem;
+            color: var(--c-text-dim);
+            text-transform: uppercase;
+        }
+
+        .income-value {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--c-success);
+        }
+
+        .income-count {
+            font-size: 0.72rem;
+            color: var(--c-text-dim);
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--c-surface);
+            border-radius: var(--r-md);
+            overflow: hidden;
+            border: 1px solid var(--c-border);
+            font-size: 0.8rem;
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--c-border);
+        }
+
+        .report-table th {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--c-text-dim);
+            background: var(--c-surface-2);
+        }
+
+        /* ===== SETTINGS ===== */
+        .settings-toggle {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--c-text-dim);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 20px 0 10px;
+        }
+
+        .settings-toggle .arrow {
+            transition: transform 0.2s;
+        }
+
+        .settings-toggle.open .arrow {
+            transform: rotate(90deg);
+        }
+
+        .settings-panel {
+            display: none;
+        }
+
+        .settings-panel.open {
+            display: block;
+        }
+
+        .toggle-section {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--r-lg);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .toggle-label {
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .toggle-status {
+            font-size: 0.8rem;
+            margin-top: 2px;
+        }
+
+        .toggle-status.open {
+            color: var(--c-success);
+        }
+
+        .toggle-status.closed {
+            color: var(--c-danger);
+        }
+
+        .switch {
+            position: relative;
+            width: 52px;
+            height: 28px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider-sw {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: var(--c-surface-2);
+            border-radius: 28px;
+            border: 1px solid var(--c-border);
+            transition: 0.3s;
+        }
+
+        .slider-sw::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            left: 3px;
+            bottom: 3px;
+            background: #fff;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .switch input:checked+.slider-sw {
+            background: var(--c-success);
+            border-color: var(--c-success);
+        }
+
+        .switch input:checked+.slider-sw::before {
+            transform: translateX(24px);
+        }
+
+        /* Stock table */
+        .stock-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--c-surface);
+            border-radius: var(--r-lg);
+            overflow: hidden;
+            border: 1px solid var(--c-border);
+        }
+
+        .stock-table th,
+        .stock-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--c-border);
+        }
+
+        .stock-table th {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--c-text-dim);
+            background: var(--c-surface-2);
+        }
+
+        .stock-input {
+            width: 65px;
+            padding: 5px 8px;
+            background: var(--c-surface-2);
+            border: 1px solid var(--c-border);
+            border-radius: 8px;
+            color: var(--c-text);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .stock-input:focus {
+            border-color: var(--c-primary);
+            outline: none;
+        }
+
+        .tg-config {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--r-md);
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .tg-config label {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--c-text-dim);
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .tg-config input {
+            width: 100%;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            background: var(--c-surface-2);
+            border: 1px solid var(--c-border);
+            border-radius: 8px;
+            color: var(--c-text);
+            font-size: 0.82rem;
+        }
+
+        .tg-config input:focus {
+            border-color: var(--c-primary);
+            outline: none;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .share-box {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--r-md);
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .share-box input {
+            flex: 1;
+            padding: 8px;
+            background: var(--c-surface-2);
+            border: 1px solid var(--c-border);
+            border-radius: 8px;
+            color: var(--c-text);
+            font-size: 0.8rem;
+        }
+
+        /* ===== PRODUCT MANAGER ===== */
+        .pm-container {
+            margin-top: 10px;
+        }
+
+        .pm-layout {
+            display: flex;
+            gap: 14px;
+        }
+
+        @media (max-width: 540px) {
+            .pm-layout {
+                flex-direction: column;
+            }
+        }
+
+        .pm-sidebar {
+            min-width: 150px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .pm-cat-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: 8px;
+            color: var(--c-text-dim);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pm-cat-btn:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .pm-cat-btn.active {
+            background: var(--c-primary);
+            color: #fff;
+            border-color: var(--c-primary);
+        }
+
+        .pm-cat-btn .cat-count {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 1px 6px;
+            border-radius: 8px;
+            font-size: 0.68rem;
+        }
+
+        .pm-cat-actions {
+            display: flex;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .pm-main {
+            flex: 1;
+        }
+
+        .pm-product-card {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--r-md);
+            padding: 12px;
+            margin-bottom: 8px;
+            animation: slideUp 0.25s ease;
+        }
+
+        .pm-product-card .pm-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 6px;
+            align-items: center;
+        }
+
+        .pm-product-card .pm-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .pm-input {
+            flex: 1;
+            padding: 6px 10px;
+            background: var(--c-surface-2);
+            border: 1px solid var(--c-border);
+            border-radius: 8px;
+            color: var(--c-text);
+            font-size: 0.82rem;
+        }
+
+        .pm-input:focus {
+            border-color: var(--c-primary);
+            outline: none;
+        }
+
+        .pm-input-sm {
+            width: 80px;
+            flex: none;
+            text-align: center;
+        }
+
+        .pm-label {
+            font-size: 0.7rem;
+            color: var(--c-text-dim);
+            min-width: 40px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .pm-img-preview {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--c-border);
+            background: var(--c-surface-2);
+        }
+
+        .pm-add-card {
+            background: var(--c-surface);
+            border: 2px dashed var(--c-border);
+            border-radius: var(--r-md);
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            color: var(--c-text-dim);
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .pm-add-card:hover {
+            border-color: var(--c-primary);
+            color: var(--c-primary);
+        }
+
+        .pm-upload-btn {
+            padding: 5px 10px;
+            background: var(--c-surface-2);
+            border: 1px dashed var(--c-primary);
+            border-radius: 8px;
+            color: var(--c-primary);
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .pm-upload-btn:hover {
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        .pm-upload-btn.uploading {
+            opacity: 0.6;
+            cursor: wait;
+            border-style: solid;
+            animation: blink 1s ease infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.4
+            }
+        }
+
+        .pm-img-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .pm-save-bar {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--c-border);
+        }
+
+        .pm-badge-dirty {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            margin-left: 8px;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--r-full);
+            padding: 10px 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--c-text);
+            z-index: 200;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔧 FoodHub Admin</h1>
+    <p class="subtitle">Quản lý đơn hàng, tồn kho, và doanh thu</p>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-icon">📦</div>
+            <div class="kpi-value" id="kpi-total">0</div>
+            <div class="kpi-label">Đơn hôm nay</div>
+        </div>
+        <div class="kpi-card new">
+            <div class="kpi-icon">🆕</div>
+            <div class="kpi-value" id="kpi-new">0</div>
+            <div class="kpi-label">Chờ xác nhận</div>
+        </div>
+        <div class="kpi-card active">
+            <div class="kpi-icon">🍳</div>
+            <div class="kpi-value" id="kpi-active">0</div>
+            <div class="kpi-label">Đã xác nhận</div>
+        </div>
+        <div class="kpi-card revenue">
+            <div class="kpi-icon">💰</div>
+            <div class="kpi-value" id="kpi-revenue">0₫</div>
+            <div class="kpi-label">Doanh thu</div>
+        </div>
+    </div>
+
+    <!-- Order Tabs -->
+    <h2>📋 Đơn hàng</h2>
+    <div class="tab-bar" id="order-tabs"></div>
+    <div id="orders-list"></div>
+
+    <!-- Income Report -->
+    <h2>📈 Báo cáo doanh thu</h2>
+    <div class="income-cards" id="income-cards"></div>
+    <table class="report-table" id="report-table">
+        <thead>
+            <tr>
+                <th>Ngày</th>
+                <th>Đơn</th>
+                <th>Doanh thu</th>
+            </tr>
+        </thead>
+        <tbody id="report-body"></tbody>
+    </table>
+
+    <!-- Product Manager -->
+    <h2 id="pm-heading">📝 Quản lý sản phẩm</h2>
+    <div class="pm-container">
+        <div class="pm-layout">
+            <div class="pm-sidebar" id="pm-categories"></div>
+            <div class="pm-main" id="pm-products"></div>
+        </div>
+        <div class="pm-save-bar" id="pm-save-bar" style="display:none">
+            <button class="btn btn-primary" id="btn-pm-save">💾 Lưu thay đổi</button>
+            <button class="btn btn-ghost btn-sm" id="btn-pm-discard">↩ Huỷ</button>
+            <span class="pm-badge-dirty" id="pm-dirty-badge">Chưa lưu</span>
+        </div>
+    </div>
+
+    <!-- Settings (collapsible) -->
+    <div class="settings-toggle" id="settings-toggle">
+        <span class="arrow">▸</span> ⚙️ Cài đặt
+    </div>
+    <div class="settings-panel" id="settings-panel">
+        <!-- Store toggle -->
+        <div class="toggle-section">
+            <div>
+                <div class="toggle-label">Trạng thái cửa hàng</div>
+                <div id="toggle-status" class="toggle-status open">🟢 Đang mở</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="store-toggle" checked>
+                <span class="slider-sw"></span>
+            </label>
+        </div>
+
+        <!-- Share link -->
+        <h2>📎 Link cho khách</h2>
+        <div class="share-box">
+            <input type="text" id="share-link" placeholder="Nhập URL trang đặt hàng cho khách">
+            <button class="btn btn-primary btn-sm" id="btn-save-link">💾</button>
+            <button class="btn btn-ghost btn-sm" id="btn-copy">Sao chép</button>
+        </div>
+
+        <!-- Stock -->
+        <h2>📦 Tồn kho</h2>
+        <table class="stock-table">
+            <thead>
+                <tr>
+                    <th>Sản phẩm</th>
+                    <th>Giá</th>
+                    <th>Tồn</th>
+                </tr>
+            </thead>
+            <tbody id="stock-body"></tbody>
+        </table>
+        <div class="btn-row">
+            <button class="btn btn-primary" id="btn-save-stock">💾 Lưu</button>
+            <button class="btn btn-danger btn-sm" id="btn-reset-stock">🔄 Reset</button>
+        </div>
+
+        <!-- Telegram config -->
+        <h2>📱 Telegram thông báo</h2>
+        <div class="tg-config">
+            <label>Bot Token</label>
+            <input type="text" id="tg-token" placeholder="123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11">
+            <label>Chat ID</label>
+            <input type="text" id="tg-chat-id" placeholder="123456789">
+            <button class="btn btn-primary btn-sm" id="btn-save-tg">💾 Lưu Telegram</button>
+            <button class="btn btn-ghost btn-sm" id="btn-test-tg" style="margin-left:6px">🔔 Test</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // ===== SUPABASE =====
+        const SUPABASE_URL = 'https://ocjudezjrifbefquhbyd.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9janVkZXpqcmlmYmVmcXVoYnlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3OTA3MjcsImV4cCI6MjA4ODM2NjcyN30.1EvrYdOvcOpnJxqH2-oL3p-ix6VPXtsLFjhSpDEUj54';
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const STATUS_META = {
+            received: { label: 'Đã nhận', icon: '📥', pill: 'pill-received' },
+            confirmed: { label: 'Đã xác nhận', icon: '✅', pill: 'pill-confirmed' },
+            done: { label: 'Hoàn thành', icon: '🎉', pill: 'pill-done' },
+            canceled: { label: 'Đã huỷ', icon: '❌', pill: 'pill-canceled' }
+        };
+
+        const TAB_ORDER = ['received', 'confirmed', 'done', 'canceled'];
+        let allOrders = [];
+        let activeTab = 'received';
+        let prevOrderCodes = new Set();
+
+        function formatVND(n) { return n.toLocaleString('vi-VN') + '₫'; }
+        function isToday(d) { const t = new Date(); const o = new Date(d); return o.toDateString() === t.toDateString(); }
+
+        // ===== AUDIO CHIME =====
+        function playChime() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = 880;
+                osc.type = 'sine';
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.5);
+                // Second tone
+                const osc2 = ctx.createOscillator();
+                const gain2 = ctx.createGain();
+                osc2.connect(gain2); gain2.connect(ctx.destination);
+                osc2.frequency.value = 1320;
+                osc2.type = 'sine';
+                gain2.gain.setValueAtTime(0.3, ctx.currentTime + 0.15);
+                gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.65);
+                osc2.start(ctx.currentTime + 0.15);
+                osc2.stop(ctx.currentTime + 0.65);
+            } catch (e) { }
+        }
+
+        function showToast(msg) {
+            document.querySelectorAll('.toast').forEach(t => t.remove());
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        // ===== LOAD ORDERS =====
+        async function loadOrders() {
+            const { data } = await sb.from('orders').select('*').order('created_at', { ascending: false });
+            if (!data) return;
+
+            // Detect new orders
+            const newCodes = new Set(data.map(o => o.code));
+            if (prevOrderCodes.size > 0) {
+                data.forEach(o => {
+                    if (!prevOrderCodes.has(o.code) && o.status === 'received') {
+                        playChime();
+                        showToast(`🔔 Đơn mới: ${o.code}`);
+                    }
+                });
+            }
+            prevOrderCodes = newCodes;
+            allOrders = data;
+
+            renderKPI();
+            renderTabs();
+            renderOrders();
+            renderIncomeReport();
+        }
+
+        // ===== KPI =====
+        function renderKPI() {
+            const today = allOrders.filter(o => isToday(o.created_at));
+            const receivedCount = allOrders.filter(o => o.status === 'received').length;
+            const confirmedCount = allOrders.filter(o => o.status === 'confirmed').length;
+            const revenue = today.filter(o => o.status === 'done').reduce((s, o) => s + o.total, 0);
+
+            document.getElementById('kpi-total').textContent = today.length;
+            document.getElementById('kpi-new').textContent = receivedCount;
+            document.getElementById('kpi-active').textContent = confirmedCount;
+            document.getElementById('kpi-revenue').textContent = formatVND(revenue);
+        }
+
+        // ===== TABS =====
+        function renderTabs() {
+            const container = document.getElementById('order-tabs');
+            container.innerHTML = TAB_ORDER.map(status => {
+                const count = allOrders.filter(o => o.status === status).length;
+                const meta = STATUS_META[status];
+                return `<button class="tab-btn ${status === activeTab ? 'active' : ''}" data-status="${status}">
+                    ${meta.icon} ${meta.label}
+                    ${count > 0 ? `<span class="tab-count">${count}</span>` : ''}
+                </button>`;
+            }).join('');
+
+            container.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeTab = btn.dataset.status;
+                    renderTabs();
+                    renderOrders();
+                });
+            });
+        }
+
+        // ===== ORDER CARDS =====
+        function renderOrders() {
+            const isHistory = activeTab === 'done' || activeTab === 'canceled';
+            const filtered = isHistory
+                ? allOrders.filter(o => o.status === 'done' || o.status === 'canceled')
+                : allOrders.filter(o => o.status === activeTab);
+            const container = document.getElementById('orders-list');
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<p class="no-data">Không có đơn hàng nào.</p>';
+                return;
+            }
+
+            // Batch actions bar
+            let batchHtml = '';
+            if (activeTab === 'received' && filtered.length > 0) {
+                batchHtml = `<div class="order-actions" style="margin-bottom:10px">
+                    <button class="btn btn-success btn-sm" onclick="batchConfirmAll()">✅ Xác nhận tất cả (${filtered.length})</button>
+                </div>`;
+            } else if (activeTab === 'confirmed' && filtered.length > 0) {
+                batchHtml = `<div class="order-actions" style="margin-bottom:10px">
+                    <button class="btn btn-success btn-sm" onclick="batchCompleteAll()">🎉 Hoàn thành tất cả (${filtered.length})</button>
+                </div>`;
+            }
+
+            container.innerHTML = batchHtml + filtered.map(o => {
+                const meta = STATUS_META[o.status];
+                const items = Array.isArray(o.items) ? o.items : [];
+                const time = new Date(o.created_at).toLocaleString('vi-VN');
+
+                let actionsHtml = '';
+                if (o.status === 'received') {
+                    actionsHtml = `
+                        <button class="btn btn-success btn-sm" onclick="updateStatus('${o.code}','confirmed')">✅ Xác nhận</button>
+                        <button class="btn btn-danger btn-sm" onclick="cancelOrder('${o.code}')">❌ Huỷ</button>`;
+                } else if (o.status === 'confirmed') {
+                    actionsHtml = `
+                        <button class="btn btn-success btn-sm" onclick="updateStatus('${o.code}','done')">🎉 Hoàn thành</button>
+                        <button class="btn btn-danger btn-sm" onclick="cancelOrder('${o.code}')">❌ Huỷ</button>`;
+                }
+
+                return `<div class="order-card">
+                    <div class="order-header">
+                        <span><span class="order-code">${o.code}</span> <span class="order-time">— ${time}</span></span>
+                        <span class="order-status-pill ${meta.pill}">${meta.icon} ${meta.label}</span>
+                    </div>
+                    <strong>${o.customer_name}</strong> — ${o.customer_phone}<br>
+                    📍 ${o.customer_address}<br>
+                    ${o.customer_note ? `📝 ${o.customer_note}<br>` : ''}
+                    ${items.map(i => `${i.name} ×${i.qty} — ${formatVND(i.price * i.qty)}`).join('<br>')}
+                    <br><strong>Tổng: ${formatVND(o.total)}</strong> | ${o.payment === 'cod' ? '💵 COD' : '🏦 CK'}
+                    ${actionsHtml ? `<div class="order-actions">${actionsHtml}</div>` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        // ===== STATUS ACTIONS =====
+        async function updateStatus(code, newStatus) {
+            await sb.from('orders').update({ status: newStatus, updated_at: new Date().toISOString() }).eq('code', code);
+            showToast(`✅ Cập nhật: ${code} → ${STATUS_META[newStatus].label}`);
+            loadOrders();
+        }
+
+        async function cancelOrder(code) {
+            if (!confirm(`Huỷ đơn ${code}?`)) return;
+            await updateStatus(code, 'canceled');
+        }
+
+        async function batchConfirmAll() {
+            const received = allOrders.filter(o => o.status === 'received');
+            if (!confirm(`Xác nhận tất cả ${received.length} đơn?`)) return;
+            for (const o of received) {
+                await sb.from('orders').update({ status: 'confirmed', updated_at: new Date().toISOString() }).eq('code', o.code);
+            }
+            showToast(`✅ Đã xác nhận ${received.length} đơn!`);
+            loadOrders();
+        }
+
+        async function batchCompleteAll() {
+            const confirmed = allOrders.filter(o => o.status === 'confirmed');
+            if (!confirm(`Hoàn thành tất cả ${confirmed.length} đơn?`)) return;
+            for (const o of confirmed) {
+                await sb.from('orders').update({ status: 'done', updated_at: new Date().toISOString() }).eq('code', o.code);
+            }
+            showToast(`🎉 Đã hoàn thành ${confirmed.length} đơn!`);
+            loadOrders();
+        }
+
+        // ===== INCOME REPORT =====
+        function renderIncomeReport() {
+            const completed = allOrders.filter(o => o.status === 'done');
+            const now = new Date();
+
+            const todayOrders = completed.filter(o => isToday(o.created_at));
+            const weekAgo = new Date(now.getTime() - 7 * 86400000);
+            const weekOrders = completed.filter(o => new Date(o.created_at) >= weekAgo);
+            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+            const monthOrders = completed.filter(o => new Date(o.created_at) >= monthStart);
+
+            const todayRev = todayOrders.reduce((s, o) => s + o.total, 0);
+            const weekRev = weekOrders.reduce((s, o) => s + o.total, 0);
+            const monthRev = monthOrders.reduce((s, o) => s + o.total, 0);
+
+            document.getElementById('income-cards').innerHTML = `
+                <div class="income-card">
+                    <div class="income-label">Hôm nay</div>
+                    <div class="income-value">${formatVND(todayRev)}</div>
+                    <div class="income-count">${todayOrders.length} đơn</div>
+                </div>
+                <div class="income-card">
+                    <div class="income-label">7 ngày qua</div>
+                    <div class="income-value">${formatVND(weekRev)}</div>
+                    <div class="income-count">${weekOrders.length} đơn</div>
+                </div>
+                <div class="income-card">
+                    <div class="income-label">Tháng này</div>
+                    <div class="income-value">${formatVND(monthRev)}</div>
+                    <div class="income-count">${monthOrders.length} đơn</div>
+                </div>
+            `;
+
+            // Daily breakdown (last 7 days)
+            const days = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(now.getTime() - i * 86400000);
+                const dayStr = d.toLocaleDateString('vi-VN');
+                const dayOrders = completed.filter(o => new Date(o.created_at).toDateString() === d.toDateString());
+                const dayRev = dayOrders.reduce((s, o) => s + o.total, 0);
+                days.push({ date: dayStr, count: dayOrders.length, revenue: dayRev });
+            }
+
+            document.getElementById('report-body').innerHTML = days.map(d =>
+                `<tr><td>${d.date}</td><td>${d.count}</td><td>${formatVND(d.revenue)}</td></tr>`
+            ).join('');
+        }
+
+        // ===== SETTINGS =====
+        // Store toggle
+        const toggle = document.getElementById('store-toggle');
+        const statusEl = document.getElementById('toggle-status');
+
+        async function loadStoreStatus() {
+            const { data } = await sb.from('settings').select('value').eq('key', 'store_open').single();
+            if (data) {
+                const isOpen = data.value === 'true';
+                toggle.checked = isOpen;
+                updateStatusUI(isOpen);
+            }
+        }
+
+        function updateStatusUI(isOpen) {
+            statusEl.className = 'toggle-status ' + (isOpen ? 'open' : 'closed');
+            statusEl.textContent = isOpen ? '🟢 Đang mở' : '🔴 Đã đóng';
+        }
+
+        toggle.addEventListener('change', async () => {
+            await sb.from('settings').update({ value: String(toggle.checked), updated_at: new Date().toISOString() }).eq('key', 'store_open');
+            updateStatusUI(toggle.checked);
+        });
+
+        // Share link
+        async function loadShareLink() {
+            const { data } = await sb.from('settings').select('value').eq('key', 'share_link').single();
+            const linkInput = document.getElementById('share-link');
+            if (data && data.value) {
+                linkInput.value = data.value;
+            } else {
+                linkInput.value = window.location.href.replace('admin.html', 'index.html');
+            }
+        }
+
+        document.getElementById('btn-save-link').addEventListener('click', async () => {
+            const url = document.getElementById('share-link').value.trim();
+            if (!url) { showToast('⚠️ Nhập URL trước!'); return; }
+            // Upsert into settings
+            const { error } = await sb.from('settings').upsert({ key: 'share_link', value: url, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+            if (error) { showToast('❌ Lỗi lưu: ' + error.message); return; }
+            showToast('💾 Đã lưu link!');
+        });
+
+        document.getElementById('btn-copy').addEventListener('click', () => {
+            navigator.clipboard.writeText(document.getElementById('share-link').value);
+            document.getElementById('btn-copy').textContent = '✅';
+            setTimeout(() => document.getElementById('btn-copy').textContent = 'Sao chép', 2000);
+        });
+
+        // Stock
+        async function loadStock() {
+            const { data } = await sb.from('products').select('*').order('id');
+            if (!data) return;
+            document.getElementById('stock-body').innerHTML = data.map(p =>
+                `<tr><td>${p.name}</td><td>${formatVND(p.price)}</td>
+                <td><input class="stock-input" type="number" min="0" data-id="${p.id}" value="${p.stock}"></td></tr>`
+            ).join('');
+        }
+
+        document.getElementById('btn-save-stock').addEventListener('click', async () => {
+            const inputs = document.querySelectorAll('.stock-input');
+            for (const input of inputs) {
+                await sb.from('products').update({ stock: parseInt(input.value) || 0 }).eq('id', input.dataset.id);
+            }
+            showToast('💾 Đã lưu tồn kho!');
+        });
+
+        document.getElementById('btn-reset-stock').addEventListener('click', async () => {
+            if (!confirm('Reset tồn kho?')) return;
+            const defaults = { 1: 50, 2: 30, 3: 100, 4: 20, 5: 80, 6: 40 };
+            for (const [id, stock] of Object.entries(defaults)) {
+                await sb.from('products').update({ stock }).eq('id', id);
+            }
+            loadStock();
+            showToast('🔄 Đã reset tồn kho!');
+        });
+
+        // Telegram config
+        async function loadTelegramConfig() {
+            const { data: tokenRow } = await sb.from('settings').select('value').eq('key', 'tg_bot_token').single();
+            const { data: chatRow } = await sb.from('settings').select('value').eq('key', 'tg_chat_id').single();
+            if (tokenRow) document.getElementById('tg-token').value = tokenRow.value || '';
+            if (chatRow) document.getElementById('tg-chat-id').value = chatRow.value || '';
+        }
+
+        document.getElementById('btn-save-tg').addEventListener('click', async () => {
+            const token = document.getElementById('tg-token').value.trim();
+            const chatId = document.getElementById('tg-chat-id').value.trim();
+            await sb.from('settings').update({ value: token, updated_at: new Date().toISOString() }).eq('key', 'tg_bot_token');
+            await sb.from('settings').update({ value: chatId, updated_at: new Date().toISOString() }).eq('key', 'tg_chat_id');
+            showToast('💾 Đã lưu Telegram!');
+        });
+
+        document.getElementById('btn-test-tg').addEventListener('click', async () => {
+            const token = document.getElementById('tg-token').value.trim();
+            const chatId = document.getElementById('tg-chat-id').value.trim();
+            if (!token || !chatId) { showToast('⚠️ Nhập token & chat ID trước!'); return; }
+            try {
+                const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: chatId, text: '🔔 Test thông báo FoodHub!' })
+                });
+                const data = await res.json();
+                showToast(data.ok ? '✅ Gửi thành công!' : '❌ Lỗi: ' + data.description);
+            } catch (e) { showToast('❌ Lỗi kết nối'); }
+        });
+
+        // Toggle settings panel
+        document.getElementById('settings-toggle').addEventListener('click', () => {
+            document.getElementById('settings-toggle').classList.toggle('open');
+            document.getElementById('settings-panel').classList.toggle('open');
+        });
+
+        // ===== REALTIME =====
+        sb.channel('admin-orders')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => loadOrders())
+            .subscribe();
+
+        // ===== PRODUCT MANAGER =====
+        let pmProducts = [];   // working copy
+        let pmActiveCat = null;
+        let pmDirty = false;
+        let pmDeleteIds = [];  // IDs to delete on save
+
+        async function loadPM() {
+            const { data } = await sb.from('products').select('*').order('id');
+            if (!data) return;
+            pmProducts = data.map(p => ({ ...p, _new: false, _dirty: false }));
+            pmDirty = false;
+            pmDeleteIds = [];
+            const cats = getCategories();
+            if (!pmActiveCat || !cats.includes(pmActiveCat)) pmActiveCat = cats[0] || null;
+            renderPMCategories();
+            renderPMProducts();
+            updatePMSaveBar();
+        }
+
+        function getCategories() {
+            return [...new Set(pmProducts.map(p => p.category))].sort();
+        }
+
+        function renderPMCategories() {
+            const cats = getCategories();
+            const container = document.getElementById('pm-categories');
+            container.innerHTML = cats.map(cat => {
+                const count = pmProducts.filter(p => p.category === cat).length;
+                return `<div class="pm-cat-btn ${cat === pmActiveCat ? 'active' : ''}" data-cat="${cat}">
+                    <span>${cat}</span>
+                    <span class="cat-count">${count}</span>
+                </div>`;
+            }).join('') + `
+                <div class="pm-cat-actions">
+                    <button class="btn btn-ghost btn-sm" id="btn-add-cat" style="flex:1">＋ Danh mục</button>
+                </div>`;
+
+            container.querySelectorAll('.pm-cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    pmActiveCat = btn.dataset.cat;
+                    renderPMCategories();
+                    renderPMProducts();
+                });
+                // Right-click for rename/delete
+                btn.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    const cat = btn.dataset.cat;
+                    const choice = prompt(`Danh mục: ${cat}\n\n1 = Đổi tên\n2 = Xoá danh mục (và tất cả sản phẩm)\n\nNhập 1 hoặc 2:`);
+                    if (choice === '1') {
+                        const newName = prompt('Tên mới:', cat);
+                        if (newName && newName.trim() && newName.trim() !== cat) {
+                            pmProducts.forEach(p => { if (p.category === cat) { p.category = newName.trim(); p._dirty = true; } });
+                            if (pmActiveCat === cat) pmActiveCat = newName.trim();
+                            pmDirty = true;
+                            renderPMCategories(); renderPMProducts(); updatePMSaveBar();
+                        }
+                    } else if (choice === '2') {
+                        if (confirm(`Xoá danh mục "${cat}" và tất cả ${pmProducts.filter(p => p.category === cat).length} sản phẩm?`)) {
+                            pmProducts.filter(p => p.category === cat && !p._new).forEach(p => pmDeleteIds.push(p.id));
+                            pmProducts = pmProducts.filter(p => p.category !== cat);
+                            pmActiveCat = getCategories()[0] || null;
+                            pmDirty = true;
+                            renderPMCategories(); renderPMProducts(); updatePMSaveBar();
+                        }
+                    }
+                });
+            });
+
+            document.getElementById('btn-add-cat')?.addEventListener('click', () => {
+                const name = prompt('Tên danh mục mới:');
+                if (!name || !name.trim()) return;
+                // Add a placeholder product so category shows up
+                pmProducts.push({
+                    id: 'new_' + Date.now(),
+                    name: 'Sản phẩm mới',
+                    category: name.trim(),
+                    description: '',
+                    price: 0,
+                    stock: 0,
+                    image: '',
+                    _new: true, _dirty: true
+                });
+                pmActiveCat = name.trim();
+                pmDirty = true;
+                renderPMCategories(); renderPMProducts(); updatePMSaveBar();
+            });
+        }
+
+        function renderPMProducts() {
+            const container = document.getElementById('pm-products');
+            if (!pmActiveCat) { container.innerHTML = '<p class="no-data">Chưa có danh mục nào.</p>'; return; }
+
+            const products = pmProducts.filter(p => p.category === pmActiveCat);
+            container.innerHTML = products.map((p, i) => {
+                const globalIdx = pmProducts.indexOf(p);
+                return `
+                <div class="pm-product-card" data-idx="${globalIdx}">
+                    <div class="pm-row">
+                        ${p.image ? `<img class="pm-img-preview" src="${p.image}" alt="" onerror="this.style.display='none'">` : ''}
+                        <span class="pm-label">Tên</span>
+                        <input class="pm-input pm-field" data-field="name" value="${escHtml(p.name)}">
+                        <button class="btn btn-danger btn-sm" onclick="pmDeleteProduct(${globalIdx})">🗑</button>
+                    </div>
+                    <div class="pm-row">
+                        <span class="pm-label">Mô tả</span>
+                        <input class="pm-input pm-field" data-field="description" value="${escHtml(p.description || '')}">
+                    </div>
+                    <div class="pm-row">
+                        <span class="pm-label">Giá</span>
+                        <input class="pm-input pm-input-sm pm-field" data-field="price" type="number" min="0" value="${p.price}">
+                        <span class="pm-label">Tồn</span>
+                        <input class="pm-input pm-input-sm pm-field" data-field="stock" type="number" min="0" value="${p.stock}">
+                    </div>
+                    <div class="pm-row pm-img-row">
+                        <span class="pm-label">Ảnh</span>
+                        <input class="pm-input pm-field" data-field="image" value="${escHtml(p.image || '')}" placeholder="URL hoặc chụp ảnh bên dưới">
+                        <label class="pm-upload-btn" id="upload-label-${globalIdx}">
+                            📷 Chọn/Chụp ảnh
+                            <input type="file" accept="image/*" capture="environment" style="display:none" onchange="uploadProductImage(this, ${globalIdx})">
+                        </label>
+                    </div>
+                </div>
+            `}).join('') + `
+                <div class="pm-add-card" id="btn-add-product">＋ Thêm sản phẩm vào "${escHtml(pmActiveCat)}"</div>
+            `;
+
+            // Listen for field changes
+            container.querySelectorAll('.pm-field').forEach(input => {
+                input.addEventListener('input', () => {
+                    const idx = parseInt(input.closest('.pm-product-card').dataset.idx);
+                    const field = input.dataset.field;
+                    let val = input.value;
+                    if (field === 'price' || field === 'stock') val = parseInt(val) || 0;
+                    pmProducts[idx][field] = val;
+                    pmProducts[idx]._dirty = true;
+                    pmDirty = true;
+                    updatePMSaveBar();
+                });
+            });
+
+            document.getElementById('btn-add-product')?.addEventListener('click', () => {
+                pmProducts.push({
+                    id: 'new_' + Date.now(),
+                    name: 'Sản phẩm mới',
+                    category: pmActiveCat,
+                    description: '',
+                    price: 0,
+                    stock: 0,
+                    image: '',
+                    _new: true, _dirty: true
+                });
+                pmDirty = true;
+                renderPMCategories(); renderPMProducts(); updatePMSaveBar();
+            });
+        }
+
+        function pmDeleteProduct(idx) {
+            const p = pmProducts[idx];
+            if (!confirm(`Xoá "${p.name}"?`)) return;
+            if (!p._new) pmDeleteIds.push(p.id);
+            pmProducts.splice(idx, 1);
+            pmDirty = true;
+            renderPMCategories(); renderPMProducts(); updatePMSaveBar();
+        }
+
+        function updatePMSaveBar() {
+            document.getElementById('pm-save-bar').style.display = pmDirty ? 'flex' : 'none';
+        }
+
+        function escHtml(s) { return String(s).replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+
+        // Upload image to Supabase Storage
+        async function uploadProductImage(fileInput, idx) {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const label = document.getElementById(`upload-label-${idx}`);
+            const origText = label.childNodes[0].textContent;
+            label.classList.add('uploading');
+            label.childNodes[0].textContent = ' ⏳ Đang tải...';
+
+            try {
+                // Generate unique filename
+                const ext = file.name.split('.').pop() || 'jpg';
+                const fileName = `product_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+                const { data, error } = await sb.storage
+                    .from('product-images')
+                    .upload(fileName, file, {
+                        cacheControl: '3600',
+                        upsert: false
+                    });
+
+                if (error) throw error;
+
+                // Get public URL
+                const { data: urlData } = sb.storage
+                    .from('product-images')
+                    .getPublicUrl(fileName);
+
+                const publicUrl = urlData.publicUrl;
+
+                // Update product data
+                pmProducts[idx].image = publicUrl;
+                pmProducts[idx]._dirty = true;
+                pmDirty = true;
+
+                // Update the image input and preview
+                const card = document.querySelector(`.pm-product-card[data-idx="${idx}"]`);
+                if (card) {
+                    const imgInput = card.querySelector('[data-field="image"]');
+                    if (imgInput) imgInput.value = publicUrl;
+
+                    // Add/update preview
+                    let preview = card.querySelector('.pm-img-preview');
+                    if (!preview) {
+                        preview = document.createElement('img');
+                        preview.className = 'pm-img-preview';
+                        card.querySelector('.pm-row').prepend(preview);
+                    }
+                    preview.src = publicUrl;
+                    preview.style.display = '';
+                }
+
+                updatePMSaveBar();
+                showToast(`📷 Đã tải ảnh lên!`);
+            } catch (e) {
+                console.error('Upload error:', e);
+                showToast(`❌ Lỗi tải ảnh: ${e.message}`);
+            }
+
+            label.classList.remove('uploading');
+            label.childNodes[0].textContent = origText;
+            fileInput.value = ''; // reset for next upload
+        }
+
+        // Save all changes
+        document.getElementById('btn-pm-save').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-pm-save');
+            btn.disabled = true; btn.textContent = '⏳ Đang lưu...';
+
+            try {
+                // Delete removed products
+                for (const id of pmDeleteIds) {
+                    await sb.from('products').delete().eq('id', id);
+                }
+
+                // Insert new products
+                const newProducts = pmProducts.filter(p => p._new);
+                for (const p of newProducts) {
+                    const { error } = await sb.from('products').insert({
+                        name: p.name, category: p.category, description: p.description,
+                        price: p.price, stock: p.stock, image: p.image
+                    });
+                    if (error) console.error('Insert error:', error);
+                }
+
+                // Update dirty existing products
+                const dirtyExisting = pmProducts.filter(p => p._dirty && !p._new);
+                for (const p of dirtyExisting) {
+                    await sb.from('products').update({
+                        name: p.name, category: p.category, description: p.description,
+                        price: p.price, stock: p.stock, image: p.image
+                    }).eq('id', p.id);
+                }
+
+                showToast(`💾 Đã lưu! (${newProducts.length} mới, ${dirtyExisting.length} cập nhật, ${pmDeleteIds.length} xoá)`);
+                await loadPM();
+                loadStock();
+            } catch (e) {
+                showToast('❌ Lỗi lưu: ' + e.message);
+            }
+
+            btn.disabled = false; btn.textContent = '💾 Lưu thay đổi';
+        });
+
+        document.getElementById('btn-pm-discard').addEventListener('click', () => {
+            if (confirm('Huỷ tất cả thay đổi?')) loadPM();
+        });
+
+        // ===== INIT =====
+        async function init() {
+            await Promise.all([loadOrders(), loadStoreStatus(), loadStock(), loadTelegramConfig(), loadPM(), loadShareLink()]);
+        }
+        init();
+    </script>
+</body>
+
+</html>
